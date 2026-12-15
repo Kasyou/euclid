@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Euclid — Euclidean rhythm box</title>
+  <meta name="description" content="A Euclidean rhythm box. Four orbiting voices spread their hits as evenly as possible around rings of different lengths, then play them on a synthesised drum kit. Build polyrhythms, shuffle the orbits, tune tempo and swing.">
+  <meta name="theme-color" content="#070b12">
+  <meta property="og:title" content="Euclid — Euclidean rhythm box">
+  <meta property="og:description" content="Four orbiting voices, rings of different lengths, hits spread as evenly as possible. A Euclidean rhythm box for the browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kasyou.github.io/euclid/">
+  <meta property="og:image" content="https://kasyou.github.io/euclid/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".25"/>
+            <circle cx="16" cy="16" r="8.6" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".45"/>
+            <circle cx="16" cy="16" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".8"/>
+            <circle cx="16" cy="3" r="2.2" fill="#ffb454"/>
+            <circle cx="26.2" cy="21.8" r="1.9" fill="#6fe3c2"/>
+            <circle cx="8.2" cy="23.2" r="1.6" fill="#c39bff"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Euclid</h1>
+          <p class="tagline">Euclidean rhythm box</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="shuffleBtn" type="button" title="Scatter new orbits">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.6 6h2.2c1.3 0 2.2.5 3 1.6l4.4 5.8c.8 1.1 1.7 1.6 3 1.6h2.2M15 12.5l2.6 2.5L15 17.5M2.6 15h2.2c1.3 0 2.2-.5 3-1.6l.7-.9M10.9 9.3l1.3-1.7c.8-1.1 1.7-1.6 3-1.6h2.2M15 2.5 17.6 5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Shuffle
+        </button>
+        <button class="btn btn-primary" id="playBtn" type="button" aria-pressed="false" title="Play / stop (Space)">
+          <svg class="icon" id="playIcon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.6 4.3v11.4L15.6 10 6.6 4.3z" fill="currentColor"/></svg>
+          <span id="playLabel">Play</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="studio">
+      <section class="stage-card" aria-label="Orbit view">
+        <div class="stage-stage">
+          <div class="canvas-shell" id="shell">
+            <canvas id="orbit" width="1000" height="1000" role="img" aria-label="Four concentric step rings, one per voice, with hit markers and orbiting playheads"></canvas>
+            <div class="orbit-center" id="orbitCenter">
+              <span class="oc-name" id="ocName">Kick</span>
+              <span class="oc-formula" id="ocFormula">E(3, 8)</span>
+              <span class="oc-pattern" id="ocPattern"></span>
+            </div>
+            <div class="play-badge" id="playBadge" hidden>Playing</div>
+          </div>
+        </div>
+        <div class="stage-meta">
+          <span id="stageHint">Hover or click a ring to inspect a voice</span>
+          <span class="meta-right">Bjorklund distribution · 8th-note grid</span>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="eyebrow">Clock</span>
+            <span class="section-note" id="clockNote">straight 8ths</span>
+          </div>
+          <label class="control">
+            <span>Tempo</span>
+            <input id="tempo" type="range" min="60" max="200" value="104" step="1">
+            <output id="tempoVal" for="tempo">104 BPM</output>
+          </label>
+          <label class="control">
+            <span>Swing</span>
+            <input id="swing" type="range" min="0" max="60" value="10" step="1">
+            <output id="swingVal" for="swing">10%</output>
+          </label>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="eyebrow">Patterns</span>
+            <span class="section-note" id="presetNote">3 + 3 + 2</span>
+          </div>
+          <div class="presets" id="presets" role="group" aria-label="Rhythm presets"></div>
+          <p class="note">Each voice spreads its hits as evenly as it can around its own ring. Change a ring's length and the whole groove drifts.</p>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <span class="eyebrow">Voices</span>
+            <span class="section-note">steps · hits · shift</span>
+          </div>
+          <div class="voices" id="voices"></div>
+        </section>
+
+        <div class="panel-foot">
+          <span id="cycleInfo">Cycle: 8 steps · 2.3 s</span>
+          <span id="voiceCount">4 of 4 sounding</span>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span>Space play / stop · Everything is synthesised in your browser</span>
+      <a href="https://github.com/Kasyou/euclid" aria-label="Euclid on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8a7.2 7.2 0 0 0-2.3 14c.4.1.5-.1.5-.3v-1.2c-2 .4-2.4-.9-2.4-.9-.3-.8-.8-1-.8-1-.7-.4 0-.4 0-.4.8 0 1.2.8 1.2.8.7 1.1 1.8.8 2.2.6.1-.5.3-.8.5-1-1.6-.2-3.3-.8-3.3-3.6 0-.8.3-1.4.8-2 0-.1-.4-1 .1-2 0 0 .6-.2 2 .8a7 7 0 0 1 3.7 0c1.4-1 2-.8 2-.8.5 1 .1 1.9.1 2 .5.6.8 1.2.8 2 0 2.8-1.7 3.4-3.3 3.6.3.2.5.7.5 1.4v2c0 .2.1.4.5.3A7.2 7.2 0 0 0 8 .8z"/></svg>
+      </a>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript>Euclid arranges Euclidean rhythms and plays them with the Web Audio API. Please enable JavaScript.</noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>
